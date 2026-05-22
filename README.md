@@ -1,102 +1,90 @@
-# OlliveLLMS
+git remote -v
+git remote add origin https://github.com/vishnuprahalathan/OlliveLLMS.git
+git branch -M main
+git status --porcelain
+git lfs track "*.bin" || true
+git push -u origin main
+gh repo add-collaborator vishnuprahalathan/OlliveLLMS USERNAME --permission push
+# OlliveLLMOps
 
-## Setup Instructions
+A small, token-efficient LLMOps demo: Streamlit frontend, FastAPI backend, and simple observability.
 
-1. **Clone the repository:**
+## Quickstart
+
+1. Clone the repository:
    ```bash
-   git clone https://github.com/vishnuprahalathan/OlliveLLMS.git
-   cd OlliveLLMS
+   git clone https://github.com/vishnuprahalathan/OlliveLLMOps.git
+   cd OlliveLLMOps
    ```
-2. **Configure Environment:**
-   Copy `.env.example` to `.env` and add your `GEMINI_API_KEY` (if using Gemini).
+2. Copy environment vars (optional):
    ```bash
    cp .env.example .env
+   # Edit .env to set GEMINI_API_KEY if you plan to use Gemini
    ```
-3. **Run with Docker Compose:**
+3. Using Docker Compose:
    ```bash
    docker-compose up --build -d
    ```
-   Access the frontend at `http://localhost:8501`.
-4. **Kubernetes Deployment (Optional):**
-   Apply the manifests from the `k8s/` directory to your cluster:
+   Frontend: http://localhost:8501
+
+4. Or run locally (recommended for development):
    ```bash
-   kubectl apply -f k8s/
+   # backend
+   python -m pip install -r backend/requirements.txt
+   uvicorn backend.app.main:app --reload --port 8000
+
+   # frontend
+   python -m pip install -r frontend/requirements.txt
+   streamlit run frontend/app.py
    ```
 
-## Architecture Overview
+## What this project contains
 
-The system is designed as an event-driven, multi-provider LLMOps platform:
-- **Frontend (Streamlit):** Provides a seamless UI for chat, managing conversations, and stopping streams mid-generation.
-- **Backend (FastAPI):** Handles routing, provider adapters (Gemini, Ollama), and memory management via a sliding window approach.
-- **Ingestion Pipeline:** Uses FastAPI BackgroundTasks to parse and extract metadata from the SDK asynchronously, applying PII redaction before pushing to the database.
-- **Observability:** Exposes a `/metrics` endpoint scraped by Prometheus, visualized via Grafana.
+- `frontend/` — Streamlit app for chat UI and basic dashboarding.
+- `backend/` — FastAPI service with provider adapters, DB models, and ingestion logic.
+- `k8s/`, `prometheus/`, `grafana/` — example manifests and dashboards for running in Kubernetes.
 
-## Schema Design Decisions
+## Architecture (short)
 
-- **conversations table:** Indexed by UUID. Holds a `summary` column to compress older context for token optimization.
-- **messages table:** Tied to conversations via Foreign Key. Stores raw content (post-PII redaction) and estimated token counts.
-- **inference_logs table:** Fully decoupled from the chat messages. Captures `latency_ms`, `provider`, `model`, and `tokens` to enable fast, scalable aggregation for dashboards without joining heavy text tables.
+The app is a multi-provider LLM platform with these parts:
+- Streamlit frontend for user interaction.
+- FastAPI backend that talks to provider adapters (Gemini, Ollama) and stores conversation history.
+- Background ingestion to record inference logs and basic PII redaction.
+- Prometheus metrics exposed at `/metrics` and sample Grafana dashboards.
 
-## Tradeoffs Made
+## Design notes
 
-- **Streamlit vs. React:** Streamlit allowed for extremely rapid prototyping of the chat interface, but managing mid-stream cancellation required hacky workarounds (`st.empty()` placeholders) compared to a native WebSocket implementation.
-- **BackgroundTasks vs. Celery/Kafka:** Used FastAPI's built-in background tasks for ingestion. This is perfectly fine for single-node scaling, but for a massive distributed system, a dedicated message broker (like Kafka) would be necessary to guarantee zero log loss on pod termination.
+- Conversations and messages are stored in the DB; `inference_logs` contains lightweight telemetry for dashboards.
+- A sliding window memory reduces prompt size by keeping the most recent messages.
+- BackgroundTasks are used for simple async logging; for larger scale use a message broker (Redis/Kafka).
 
-## What You Would Improve With More Time
+## Development tips
 
-- **Distributed Caching:** Add Redis to implement true cross-worker deduplication and caching for frequent identical prompts.
-- **Advanced PII Redaction:** Replace the regex-based PII redactor with Microsoft Presidio for robust NLP-based detection.
-- **Token Budgeting UI:** Add real-time visual token budget meters in the Streamlit sidebar.
+- Use the provided `.devcontainer` for a consistent dev environment.
+- For local quick tests, the default config uses SQLite; if you prefer PostgreSQL, set `DATABASE_URL` in `.env`.
 
-## Codespaces / Devcontainer
+## Submission (assignment)
 
-This repository includes a `.devcontainer` configuration so you can start coding in GitHub Codespaces or VS Code Remote - Containers.
+This repository is prepared for submission. Recommended environment:
 
-- Open in Codespaces: click the green "Code" button on GitHub and choose "Open with Codespaces".
-- Open locally in a container: install the Remote - Containers extension in VS Code and choose "Reopen in Container".
+- **Python:** 3.11 (the devcontainer uses `python:0-3.11`).
+- Use the provided `.devcontainer` or run the steps below to reproduce the CI checks locally.
 
-The devcontainer installs the recommended extensions and will run `pip install` on the backend and frontend requirements. Forwarded ports include the Streamlit UI (`8501`) and the backend (`8000` or `9090`).
-
-## Pushing the repository to GitHub (perfectly)
-
-If you already have a remote set up, skip to the push step. Otherwise run these commands in your repository root to push cleanly to `main`:
+Quick verification (local):
 
 ```bash
-git init
-git add --all
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/vishnuprahalathan/OlliveLLMS.git
-git push -u origin main
+# backend
+python -m pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --reload --port 8000 &
+
+# frontend
+python -m pip install -r frontend/requirements.txt
+streamlit run frontend/app.py &
+
+# run the verification script
+python backend/verify_full.py
 ```
 
-If you've already been working and just need to push your current branch securely and without accidental large files:
+## Contributing and extras
 
-```bash
-# check remotes
-git remote -v
-# add remote if missing
-git remote add origin https://github.com/vishnuprahalathan/OlliveLLMS.git
-# ensure branch name
-git branch -M main
-# show git status and large files before push
-git status --porcelain
-git lfs track "*.bin" || true
-# push
-git push -u origin main
-```
-
-## Add collaborators
-
-Via GitHub web UI: go to the repository -> Settings -> Manage access -> Invite a collaborator, then search by GitHub username or email.
-
-Via `gh` CLI (example):
-
-```bash
-gh repo add-collaborator vishnuprahalathan/OlliveLLMS USERNAME --permission push
-```
-
-If you only have an email, invite via the web UI. To search programmatically by username or email, use the GitHub API or `gh api` endpoints.
-
----
-If you want, I can: create the `LICENSE` file (MIT), add CI stubs, or create a minimal CONTRIBUTING.md. Which should I do next?
+If you want, I can add a LICENSE (MIT), CI workflow, or a CONTRIBUTING.md. Tell me which and I'll add it.

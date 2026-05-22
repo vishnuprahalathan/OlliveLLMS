@@ -1,26 +1,30 @@
-# Architecture Notes
+## Architecture Notes
 
-## Ingestion Flow
+### Ingestion flow
 
-The ingestion pipeline handles logging metrics from the LLM SDK without blocking the user response.
-1. The user hits the chat endpoint.
-2. The `InferenceSDK` yields streamed chunks directly to the client.
-3. Upon completion (or failure), the SDK triggers a fire-and-forget background worker.
-4. The worker validates the payload, applies PII redaction (regex based) to the final text, extracts token/latency metadata, and writes the structured `InferenceLog` row to PostgreSQL.
+When a user sends a message, the backend streams responses back while recording telemetry in the background. In short:
 
-## Logging Strategy
+1. Client calls the chat endpoint.
+2. `InferenceSDK` streams chunks to the client.
+3. After the response finishes (or on error), a background worker validates and processes the final payload.
+4. The worker applies regex-based PII redaction, extracts token and latency metrics, and writes an `InferenceLog` to the database.
 
-We rely on two distinct logging paths:
-1. **Application & Request Metrics:** Captured via `PrometheusMiddleware` running on every FastAPI request. This tracks standard HTTP metrics.
-2. **Inference Metrics:** Captured by the `InferenceSDK` wrapping the LLM provider calls. This specifically extracts provider, model, latency, and token usage, which are pushed to both Prometheus counters and the PostgreSQL database.
+### Logging strategy
 
-## Scaling Considerations
+We separate request-level metrics from inference telemetry:
 
-- **Stateless Backend:** The FastAPI workers are completely stateless. Conversation history is loaded from PostgreSQL on every request. This allows horizontal scaling of the backend pods in Kubernetes.
-- **Database Connection Pooling:** We use `asyncpg` with a connection pool to handle high concurrency during ingestion without exhausting PostgreSQL connections.
-- **Observability:** Prometheus uses a pull model, so scraping `/metrics` across horizontally scaled pods happens natively via K8s Service Discovery.
+- Request metrics (HTTP counts and latencies) are recorded by `PrometheusMiddleware`.
+- Inference metrics (provider, model, latency, token counts) are produced by the `InferenceSDK` and sent to Prometheus and the DB for dashboards.
 
-## Failure Handling Assumptions
+### Scaling considerations
 
-- **Provider Outages:** If Gemini or Ollama fails, the `InferenceSDK` catches the exception, streams an error message to the frontend, and logs the `status=error` to the DB for Grafana alerting.
-- **Database Disconnects:** If the ingestion worker fails to write to PostgreSQL (e.g., DB restart), the log is currently dropped to avoid crashing the main thread. In a strict enterprise setting, these would fallback to a Dead Letter Queue (DLQ).
+- The backend is stateless: conversation history is loaded from the DB per request, enabling horizontal scaling.
+- `asyncpg` connection pooling is used to reduce DB contention under load.
+- Prometheus scrapes `/metrics` from each pod; Grafana reads those metrics for visualization.
+
+### Failure handling
+
+- Provider outages: the SDK surfaces an error to the frontend and records `status=error` for alerting.
+- DB failures: currently logs may be dropped to avoid blocking requests. For production, use a DLQ or durable buffer.
+
+If you want, I can add a small sequence diagram or update the manifests to include Redis or a message broker for more resilient logging.

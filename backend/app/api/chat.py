@@ -19,8 +19,7 @@ async def chat_completion_stream(request: ChatRequest, db: AsyncSession = Depend
     Primary endpoint for streaming chat completions.
     """
     service = ChatService(db)
-    
-    # We pass the generator to StreamingResponse
+    # Use the existing streaming implementation for real‑time output
     return StreamingResponse(
         service.stream_chat(
             message=request.message,

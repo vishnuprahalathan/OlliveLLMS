@@ -33,7 +33,7 @@ with st.sidebar:
     
     # Model selection based on provider
     if provider == "gemini":
-        model = st.selectbox("Model", ["gemini-1.5-pro", "gemini-1.5-flash"])
+        model = st.selectbox("Model", ["gemini-2.0-flash", "gemini-2.0-flash-lite"])
     else:
         model = st.selectbox("Model", ["llama3", "mistral", "phi3"])
         
@@ -88,7 +88,7 @@ if "cancel_generation" not in st.session_state:
     st.session_state.cancel_generation = False
 
 # Chat Input
-if prompt := st.chat_input("What is up?"):
+if prompt := st.chat_input("Send a message..."):
     st.session_state.cancel_generation = False
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
@@ -100,7 +100,7 @@ if prompt := st.chat_input("What is up?"):
         
         full_response = ""
         
-        if stop_btn_placeholder.button("Stop Generation", key="stop_btn"):
+        if stop_btn_placeholder.button("Stop", key="stop_btn"):
             st.session_state.cancel_generation = True
             
         try:
