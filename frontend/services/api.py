@@ -5,26 +5,44 @@ from typing import Iterator
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
+
 def stream_chat(message: str, provider: str, model: str, conversation_id: str | None = None) -> Iterator[str]:
-    """
-    Streams the chat response from the FastAPI backend.
+    """Send a streaming request to the backend and yield decoded lines.
+
+    This helper yields decoded text lines. It handles Server-Sent-Events style
+    payloads (`data: ...`) and normal chunked responses. In case of an HTTP
+    error, yields a single line prefixed with `__ERROR__:`.
     """
     payload = {
         "message": message,
         "provider": provider,
         "model": model,
-        "stream": True
+        "stream": True,
     }
     if conversation_id:
         payload["conversation_id"] = conversation_id
 
     url = f"{BACKEND_URL}/api/v1/chat/completions/stream"
-    
-    with requests.post(url, json=payload, stream=True) as response:
-        response.raise_for_status()
-        for chunk in response.iter_content(chunk_size=None, decode_unicode=True):
-            if chunk:
-                yield chunk
+
+    try:
+        with requests.post(url, json=payload, stream=True, timeout=60) as response:
+            try:
+                response.raise_for_status()
+            except Exception as e:
+                # Yield a clear error marker the UI can show
+                yield f"__ERROR__:{e}"
+                return
+
+            for raw in response.iter_lines(decode_unicode=True):
+                if not raw:
+                    continue
+                line = raw
+                # strip SSE prefix if present
+                if line.startswith("data:"):
+                    line = line[len("data:"):].strip()
+                yield line
+    except Exception as e:
+        yield f"__ERROR__:{e}"
 
 def get_conversations():
     response = requests.get(f"{BACKEND_URL}/api/v1/chat/conversations")

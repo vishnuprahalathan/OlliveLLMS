@@ -114,11 +114,22 @@ if prompt := st.chat_input("Send a message..."):
             for chunk in stream:
                 if st.session_state.cancel_generation:
                     break
-                    
-                if chunk.startswith("__CONV_ID__:"):
-                    st.session_state.current_conversation_id = chunk.split(":")[1].strip()
+
+                if not chunk:
                     continue
-                
+
+                if chunk.startswith("__ERROR__:"):
+                    # Show an error message and stop streaming
+                    err = chunk.split(":", 1)[1]
+                    message_placeholder.markdown("")
+                    st.error(f"Failed to generate response: {err}")
+                    full_response = ""
+                    break
+
+                if chunk.startswith("__CONV_ID__:"):
+                    st.session_state.current_conversation_id = chunk.split(":", 1)[1].strip()
+                    continue
+
                 full_response += chunk
                 message_placeholder.markdown(full_response + "▌")
                 
