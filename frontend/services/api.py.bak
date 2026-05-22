@@ -1,0 +1,28 @@
+# Backup of original api helper
+import os
+import requests
+import json
+from typing import Iterator
+
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+
+def stream_chat(message: str, provider: str, model: str, conversation_id: str | None = None) -> Iterator[str]:
+    """
+    Streams the chat response from the FastAPI backend.
+    """
+    payload = {
+        "message": message,
+        "provider": provider,
+        "model": model,
+        "stream": True
+    }
+    if conversation_id:
+        payload["conversation_id"] = conversation_id
+
+    url = f"{BACKEND_URL}/api/v1/chat/completions/stream"
+    
+    with requests.post(url, json=payload, stream=True) as response:
+        response.raise_for_status()
+        for chunk in response.iter_content(chunk_size=None, decode_unicode=True):
+            if chunk:
+                yield chunk
