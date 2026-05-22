@@ -47,3 +47,56 @@ The system is designed as an event-driven, multi-provider LLMOps platform:
 - **Distributed Caching:** Add Redis to implement true cross-worker deduplication and caching for frequent identical prompts.
 - **Advanced PII Redaction:** Replace the regex-based PII redactor with Microsoft Presidio for robust NLP-based detection.
 - **Token Budgeting UI:** Add real-time visual token budget meters in the Streamlit sidebar.
+
+## Codespaces / Devcontainer
+
+This repository includes a `.devcontainer` configuration so you can start coding in GitHub Codespaces or VS Code Remote - Containers.
+
+- Open in Codespaces: click the green "Code" button on GitHub and choose "Open with Codespaces".
+- Open locally in a container: install the Remote - Containers extension in VS Code and choose "Reopen in Container".
+
+The devcontainer installs the recommended extensions and will run `pip install` on the backend and frontend requirements. Forwarded ports include the Streamlit UI (`8501`) and the backend (`8000` or `9090`).
+
+## Pushing the repository to GitHub (perfectly)
+
+If you already have a remote set up, skip to the push step. Otherwise run these commands in your repository root to push cleanly to `main`:
+
+```bash
+git init
+git add --all
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/vishnuprahalathan/OlliveLLMS.git
+git push -u origin main
+```
+
+If you've already been working and just need to push your current branch securely and without accidental large files:
+
+```bash
+# check remotes
+git remote -v
+# add remote if missing
+git remote add origin https://github.com/vishnuprahalathan/OlliveLLMS.git
+# ensure branch name
+git branch -M main
+# show git status and large files before push
+git status --porcelain
+git lfs track "*.bin" || true
+# push
+git push -u origin main
+```
+
+## Add collaborators
+
+Via GitHub web UI: go to the repository -> Settings -> Manage access -> Invite a collaborator, then search by GitHub username or email.
+
+Via `gh` CLI (example):
+
+```bash
+gh repo add-collaborator vishnuprahalathan/OlliveLLMS USERNAME --permission push
+```
+
+If you only have an email, invite via the web UI. To search programmatically by username or email, use the GitHub API or `gh api` endpoints.
+
+---
+If you want, I can: create the `LICENSE` file (MIT), add CI stubs, or create a minimal CONTRIBUTING.md. Which should I do next?
