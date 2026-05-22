@@ -1,0 +1,39 @@
+{
+  "title": "OlliveLLMOps Performance Dashboard",
+  "panels": [
+    {
+      "title": "Total Tokens Consumed",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum(llm_tokens_total)",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 }
+    },
+    {
+      "title": "Avg LLM Latency",
+      "type": "gauge",
+      "targets": [
+        {
+          "expr": "rate(llm_request_duration_seconds_sum[1m]) / rate(llm_request_duration_seconds_count[1m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 }
+    },
+    {
+      "title": "Provider Usage (Requests)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum by (provider) (rate(llm_requests_total[1m]))",
+          "legendFormat": "{{provider}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 6 }
+    }
+  ]
+}
