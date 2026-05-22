@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import Column, String, Text, Integer, Float, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-from app.models.base import Base
+from .base import Base
 
 class Conversation(Base):
     __tablename__ = "conversations"

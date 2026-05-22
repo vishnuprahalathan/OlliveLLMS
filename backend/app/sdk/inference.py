@@ -1,8 +1,8 @@
 import time
 from typing import AsyncGenerator, List, Dict, Callable
 from uuid import UUID
-from app.providers.base import BaseLLMProvider
-from app.utils.token_counter import estimate_tokens
+from ..providers.base import BaseLLMProvider
+from ..utils.token_counter import estimate_tokens
 
 class InferenceSDK:
     """

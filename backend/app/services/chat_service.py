@@ -4,14 +4,14 @@ from sqlalchemy.future import select
 from uuid import UUID
 import uuid
 
-from app.models.chat import Conversation, Message
-from app.providers.gemini import GeminiProvider
-from app.providers.ollama import OllamaProvider
-from app.sdk.inference import InferenceSDK
-from app.ingestion.worker import async_log_inference
-from app.memory.sliding_window import apply_sliding_window
-from app.utils.token_counter import estimate_tokens
-from app.utils.pii_redactor import redact_pii
+from ..models.chat import Conversation, Message
+from ..providers.gemini import GeminiProvider
+from ..providers.ollama import OllamaProvider
+from ..sdk.inference import InferenceSDK
+from ..ingestion.worker import async_log_inference
+from ..memory.sliding_window import apply_sliding_window
+from ..utils.token_counter import estimate_tokens
+from ..utils.pii_redactor import redact_pii
 
 class ChatService:
     def __init__(self, db: AsyncSession):
@@ -94,7 +94,7 @@ class ChatService:
                 yield chunk
         finally:
             if full_response:
-                from app.db.session import AsyncSessionLocal
+                from ..db.session import AsyncSessionLocal
                 async with AsyncSessionLocal() as session:
                     msg = Message(
                         conversation_id=conv.id,

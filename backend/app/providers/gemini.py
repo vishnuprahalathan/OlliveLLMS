@@ -1,8 +1,11 @@
 import asyncio
-import google.generativeai as genai
+try:
+    import google.generativeai as genai
+except Exception:  # pragma: no cover - optional dependency
+    genai = None
 from typing import AsyncGenerator, List, Dict
-from app.providers.base import BaseLLMProvider
-from app.core.config import settings
+from .base import BaseLLMProvider
+from ..core.config import settings
 
 
 class GeminiProvider(BaseLLMProvider):

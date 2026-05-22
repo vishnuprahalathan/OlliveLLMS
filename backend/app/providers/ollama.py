@@ -2,8 +2,8 @@ import httpx
 import json
 import asyncio
 from typing import AsyncGenerator, List, Dict
-from app.providers.base import BaseLLMProvider
-from app.core.config import settings
+from .base import BaseLLMProvider
+from ..core.config import settings
 
 class OllamaProvider(BaseLLMProvider):
     """

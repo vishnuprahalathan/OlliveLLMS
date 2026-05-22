@@ -6,10 +6,10 @@ from sqlalchemy import delete
 from uuid import UUID
 from typing import List
 
-from app.db.session import get_db
-from app.schemas.chat import ChatRequest, ConversationResponse, ConversationHistoryResponse
-from app.services.chat_service import ChatService
-from app.models.chat import Conversation, InferenceLog
+from ..db.session import get_db
+from ..schemas.chat import ChatRequest, ConversationResponse, ConversationHistoryResponse
+from ..services.chat_service import ChatService
+from ..models.chat import Conversation, InferenceLog
 
 router = APIRouter()
 

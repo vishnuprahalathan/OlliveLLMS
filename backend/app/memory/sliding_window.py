@@ -1,5 +1,5 @@
 from typing import List, Dict
-from app.core.config import settings
+from ..core.config import settings
 
 def apply_sliding_window(messages: List[Dict[str, str]]) -> List[Dict[str, str]]:
     """

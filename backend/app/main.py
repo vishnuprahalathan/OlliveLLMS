@@ -2,10 +2,10 @@ import contextlib
 from fastapi import FastAPI
 from prometheus_client import make_asgi_app
 
-from app.api import chat
-from app.middleware.timing import PrometheusMiddleware
-from app.db.session import engine
-from app.models.base import Base
+from .api import chat
+from .middleware.timing import PrometheusMiddleware
+from .db.session import engine
+from .models.base import Base
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):

@@ -1,9 +1,9 @@
 from uuid import UUID
 from typing import Optional
 import asyncio
-from app.db.session import AsyncSessionLocal
-from app.models.chat import InferenceLog
-from app.observability.metrics import LLM_REQUESTS, LLM_LATENCY, LLM_TOKENS
+from ..db.session import AsyncSessionLocal
+from ..models.chat import InferenceLog
+from ..observability.metrics import LLM_REQUESTS, LLM_LATENCY, LLM_TOKENS
 
 async def async_log_inference(
     session_id: UUID,

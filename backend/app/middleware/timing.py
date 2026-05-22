@@ -1,7 +1,7 @@
 import time
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi import Request
-from app.observability.metrics import HTTP_REQUESTS, HTTP_LATENCY
+from ..observability.metrics import HTTP_REQUESTS, HTTP_LATENCY
 
 class PrometheusMiddleware(BaseHTTPMiddleware):
     """
